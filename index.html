@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kënga e Vjeshtës - Autumn Song</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7);
+            animation: fadeIn 2s ease-in;
+        }
+
+        .lyrics {
+            max-width: 800px;
+            font-size: 1.4em;
+            line-height: 2;
+            margin: 20px 0;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            animation: slideUp 1.5s ease-out;
+        }
+
+        .verse {
+            margin: 25px 0;
+            opacity: 0;
+            animation: fadeInVerse 1s ease-in forwards;
+        }
+
+        .verse:nth-child(1) { animation-delay: 2s; }
+        .verse:nth-child(2) { animation-delay: 4s; }
+        .verse:nth-child(3) { animation-delay: 6s; }
+        .verse:nth-child(4) { animation-delay: 8s; }
+
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 20px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #d97706, #ea580c);
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(217, 119, 6, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(217, 119, 6, 0.6);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInVerse {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .leaf {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #d97706, #ea580c);
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            opacity: 0.7;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="video-container">
+        <canvas id="autumnCanvas"></canvas>
+
+        <div class="content">
+            <h1>🍂 Kënga e Vjeshtës 🍂</h1>
+
+            <div class="lyrics">
+                <div class="verse">
+                    <strong>Vjeshta erdhi me ngjyra të arta,</strong><br>
+                    Gjethet bien si ëndrra të harruara,<br>
+                    Era fryhet mes degëve të vjetra,<br>
+                    Natyrën pikturon me duar të çuditshme.
+                </div>
+
+                <div class="verse">
+                    <strong>Në pemishte, mollët janë pjekur,</strong><br>
+                    Dielli perëndon me ngjyra portokalli,<br>
+                    Zogjtë fluturojnë drejt jugut të largët,<br>
+                    E vjeshta na kujton se koha po kalon.
+                </div>
+
+                <div class="verse">
+                    <strong>Shirat e lehtë lajnë trotuaret,</strong><br>
+                    Erë kashte dhe tymë nga oxhaqet,<br>
+                    Netët bëhen më të gjata e më të ftohta,<br>
+                    Por zemrat tona mbeten të ngrohta.
+                </div>
+
+                <div class="verse">
+                    <strong>O vjeshtë e bukur, stinë reflektimi,</strong><br>
+                    Me gjethet që kërcejnë nën këmbë,<br>
+                    Na mëson të lëshojmë të vjetrën,<br>
+                    Për të pritur të renë që vjen me dimrin.
+                </div>
+            </div>
+
+            <div class="controls">
+                <button onclick="restartAnimation()">🔄 Rifillo</button>
+                <button onclick="toggleMusic()">🎵 Muzika</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('autumnCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        class Leaf {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -50;
+                this.size = Math.random() * 20 + 10;
+                this.speed = Math.random() * 2 + 1;
+                this.swingSpeed = Math.random() * 0.05 + 0.02;
+                this.swingAmount = Math.random() * 100 + 50;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 4 - 2;
+                this.opacity = Math.random() * 0.5 + 0.3;
+
+                const colors = ['#d97706', '#ea580c', '#dc2626', '#7c2d12', '#92400e'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.y += this.speed;
+                this.x += Math.sin(this.y * this.swingSpeed) * 0.5;
+                this.rotation += this.rotationSpeed;
+
+                if (this.y > canvas.height + 50) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.globalAlpha = this.opacity;
+
+                // Draw leaf shape
+                ctx.beginPath();
+                ctx.moveTo(0, -this.size / 2);
+                ctx.bezierCurveTo(
+                    this.size / 2, -this.size / 2,
+                    this.size / 2, this.size / 2,
+                    0, this.size / 2
+                );
+                ctx.bezierCurveTo(
+                    -this.size / 2, this.size / 2,
+                    -this.size / 2, -this.size / 2,
+                    0, -this.size / 2
+                );
+                ctx.fillStyle = this.color;
+                ctx.fill();
+
+                // Draw leaf vein
+                ctx.beginPath();
+                ctx.moveTo(0, -this.size / 2);
+                ctx.lineTo(0, this.size / 2);
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        }
+
+        // Create leaves
+        const leaves = [];
+        for (let i = 0; i < 50; i++) {
+            leaves.push(new Leaf());
+            leaves[i].y = Math.random() * canvas.height;
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            leaves.forEach(leaf => {
+                leaf.update();
+                leaf.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        function restartAnimation() {
+            const verses = document.querySelectorAll('.verse');
+            verses.forEach((verse, index) => {
+                verse.style.animation = 'none';
+                setTimeout(() => {
+                    verse.style.animation = `fadeInVerse 1s ease-in forwards`;
+                    verse.style.animationDelay = `${index * 2}s`;
+                }, 10);
+            });
+        }
+
+        let audioContext;
+        let oscillator;
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            if (isPlaying) {
+                if (oscillator) {
+                    oscillator.stop();
+                    oscillator = null;
+                }
+                isPlaying = false;
+                event.target.textContent = '🎵 Muzika';
+            } else {
+                playAutumnMelody();
+                isPlaying = true;
+                event.target.textContent = '⏸️ Ndalo';
+            }
+        }
+
+        function playAutumnMelody() {
+            const melody = [
+                { freq: 523.25, duration: 400 }, // C5
+                { freq: 587.33, duration: 400 }, // D5
+                { freq: 659.25, duration: 400 }, // E5
+                { freq: 698.46, duration: 600 }, // F5
+                { freq: 659.25, duration: 400 }, // E5
+                { freq: 587.33, duration: 400 }, // D5
+                { freq: 523.25, duration: 800 }, // C5
+            ];
+
+            let time = audioContext.currentTime;
+
+            melody.forEach((note, index) => {
+                const osc = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                osc.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                osc.type = 'sine';
+                osc.frequency.value = note.freq;
+
+                gainNode.gain.setValueAtTime(0, time);
+                gainNode.gain.linearRampToValueAtTime(0.3, time + 0.05);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, time + note.duration / 1000);
+
+                osc.start(time);
+                osc.stop(time + note.duration / 1000);
+
+                time += note.duration / 1000;
+
+                if (index === melody.length - 1 && isPlaying) {
+                    setTimeout(() => {
+                        if (isPlaying) playAutumnMelody();
+                    }, time * 1000 - audioContext.currentTime * 1000);
+                }
+            });
+        }
+
+        // Create floating leaves in the background
+        function createFloatingLeaf() {
+            const leaf = document.createElement('div');
+            leaf.className = 'leaf';
+            leaf.style.left = Math.random() * 100 + '%';
+            leaf.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            leaf.style.animationDelay = Math.random() * 5 + 's';
+            document.querySelector('.video-container').appendChild(leaf);
+
+            setTimeout(() => leaf.remove(), 15000);
+        }
+
+        setInterval(createFloatingLeaf, 500);
+    </script>
+</body>
+</html>
